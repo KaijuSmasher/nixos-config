@@ -3,6 +3,7 @@
   imports = [
     ../common.nix
     ./hardware-configuration.nix
+    ../../system/gaming.nix
   ];
 
   networking.hostName = "Artoria";

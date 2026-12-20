@@ -8,6 +8,7 @@
   ...
 }: {
   imports = [
+    ../system/apps.nix
     ../system/boot.nix
     ../system/desktop.nix
     ../system/dev.nix
