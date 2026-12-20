@@ -4,5 +4,6 @@
     wget
     alejandra
     fastfetch
+    eduvpn-client
   ];
 }
