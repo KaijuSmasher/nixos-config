@@ -21,9 +21,15 @@
     };
   in {
     nixosConfigurations = {
+      # Laptop
       rhiannon = lib.nixosSystem {
         inherit system;
-        modules = [./configuration.nix];
+        modules = [./hosts/rhiannon];
+      };
+      # Desktop PC (hostname "Artoria")
+      artoria = lib.nixosSystem {
+        inherit system;
+        modules = [./hosts/artoria];
       };
     };
     homeConfigurations = {

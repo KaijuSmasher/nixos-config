@@ -13,7 +13,9 @@
     # ls, ll, la, lt and lla come from programs.eza below
 
     # NixOS / Home Manager
-    rebuild = "sudo nixos-rebuild switch --flake ${dotfiles}#rhiannon"; # Apply system config
+    # Apply system config. Picks the flake entry from the lowercased hostname
+    # (${HOST:l} is zsh for "$HOST in lowercase"): rhiannon -> #rhiannon, Artoria -> #artoria
+    rebuild = "sudo nixos-rebuild switch --flake ${dotfiles}#\${HOST:l}";
     hm-switch = "home-manager switch --flake ${dotfiles}#kaijusmasher"; # Apply home config
     nix-fmt = "alejandra ${dotfiles}"; # Format all .nix files in the repo
 

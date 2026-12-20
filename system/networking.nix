@@ -2,8 +2,7 @@
   # Enable networking
   networking.networkmanager.enable = true;
 
-  # Define your hostname
-  networking.hostName = "rhiannon";
+  # The hostname is set per host in hosts/<host>/default.nix
 
   # Enables wirless support via wpa_supplicant
   # networking.wireless.enable = true;
