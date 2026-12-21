@@ -5,5 +5,6 @@
     alejandra
     fastfetch
     eduvpn-client
+    naps2
   ];
 }

@@ -3,7 +3,6 @@
   pkgs,
   ...
 }: {
-  
   # Enable Steam
   programs.steam.enable = true;
 
@@ -11,5 +10,7 @@
     # Game launcher for non-Steam games, runs them through Wine.
     # Used for Battle.net (WoW): install via Lutris' "Battle.net" script
     lutris
+    wowup-cf
+    xivlauncher
   ];
 }
