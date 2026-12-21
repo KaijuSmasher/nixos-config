@@ -28,6 +28,16 @@
   # write there without sudo
   systemd.tmpfiles.rules = ["d /mnt/games 0755 kaijusmasher users -"];
 
+  # Bluetooth: GNOME already turns on hardware.bluetooth. The PC has two adapters:
+  #   TP-Link USB dongle  2357:0604  RTL8761BU  <- the one I use
+  #   onboard (Wi-Fi card) 0bda:0852  RTL8852CU  <- switched off here
+  # With both active, which one GNOME picks can change between boots, and paired
+  # devices only exist on the adapter they were paired with. Remove the rule
+  # to use the onboard adapter again.
+  services.udev.extraRules = ''
+    ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="0bda", ATTR{idProduct}=="0852", ATTR{authorized}="0"
+  '';
+
   # TODO after installing: if the installer put more LUKS devices (e.g. swap)
   # into /etc/nixos/configuration.nix, copy those lines here, like on rhiannon:
   # boot.initrd.luks.devices."luks-<uuid>".device = "/dev/disk/by-uuid/<uuid>";
