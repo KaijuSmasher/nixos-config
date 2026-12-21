@@ -4,7 +4,6 @@
   ...
 }: {
   imports = [
-    ./home/apps.nix
     ./home/dev/sh/sh.nix
     ./home/dev/git.nix
     ./home/dev/wezterm/wezterm.nix
