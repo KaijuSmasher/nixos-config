@@ -88,60 +88,94 @@ Diese Dinge musst du selbst vom Laptop rüberholen oder neu einrichten:
 
 ## Spiele unter Proton (artoria)
 
-Diese Einstellungen liegen in den Wine-Umgebungen von Steam (eine pro Spiel unter `/mnt/games/steam/steamapps/compatdata/<App-ID>/`), nicht in der Nix-Config. Nach einem Neuaufsetzen oder wenn du eine Umgebung löschst, musst du sie wiederholen.
+Diese Einstellungen liegen in den Wine-Umgebungen von Steam (eine pro Spiel unter `/mnt/games/steam/steamapps/compatdata/<App-ID>/`), nicht in der Nix-Config. Nach einem Neuaufsetzen oder wenn du eine Umgebung löschst, musst du sie wiederholen. Alle Befehle bei **beendetem Spiel** ausführen.
 
 ### Allgemein
 
-- **Steam richtig neu starten** (Fenster schließen reicht nicht): `steam -shutdown`, dann neu starten. Nötig, damit neue Proton-Versionen in der Liste auftauchen.
+- **Steam richtig neu starten** (Fenster schließen reicht nicht), damit z. B. neue Proton-Versionen in der Liste auftauchen:
+
+  ```bash
+  steam -shutdown
+  ```
+
 - **Proton-Versionen aus der Config** (`system/gaming.nix`): GE-Proton und dwproton. Pro Spiel unter *Eigenschaften → Kompatibilität* wählen.
-- **WebView2-Installer**: auf der [WebView2-Seite von Microsoft](https://developer.microsoft.com/microsoft-edge/webview2/) den *Evergreen Standalone Installer* für x64 laden (nicht den Bootstrapper). Installieren, während das Spiel beendet ist:
+- **WebView2-Installer**: einmal auf der [WebView2-Seite von Microsoft](https://developer.microsoft.com/microsoft-edge/webview2/) den *Evergreen Standalone Installer* für **x64** nach `~/Downloads` laden (nicht den Bootstrapper). Die Befehle unten erwarten ihn als `~/Downloads/MicrosoftEdgeWebView2RuntimeInstallerX64.exe`.
+- **Nur WebView2 auf Windows 7, der Rest auf Windows 10.** WebView2 braucht unter Wine „Windows 7“. Stellst du aber die ganze Umgebung darauf um, nehmen Spiele alte Windows-Schnittstellen. Bei Reverse: 1999 blieben deshalb alle Videos schwarz. Die Befehle unten stellen die Umgebung auf Windows 10 und nur `msedgewebview2.exe` auf Windows 7. Das ist dasselbe wie in `winecfg` unter *Anwendungen*. Prüfen kannst du es so (es muss `Version REG_SZ win7` erscheinen), sonst geht es auch per Hand über `protontricks <App-ID> winecfg` → *Anwendungen* → `msedgewebview2.exe` hinzufügen → Windows 7:
 
   ```bash
-  protontricks-launch --appid <App-ID> ~/Downloads/MicrosoftEdgeWebView2RuntimeInstallerX64.exe
+  protontricks -c 'wine reg query "HKCU\Software\Wine\AppDefaults\msedgewebview2.exe"' <App-ID>
   ```
 
-- **Nur WebView2 auf Windows 7, der Rest auf Windows 10.** Stellst du die ganze Umgebung auf Windows 7 (`protontricks <App-ID> win7`), nehmen Spiele teils alte Windows-Schnittstellen. Bei Reverse: 1999 blieben deshalb alle Videos schwarz. Richtig ist:
-
-  ```bash
-  protontricks <App-ID> win10
-  ```
-
-  ```bash
-  protontricks <App-ID> winecfg
-  ```
-
-  Reiter *Anwendungen* → *Anwendung hinzufügen* → `C:\Program Files (x86)\Microsoft\EdgeWebView\Application\<Version>\msedgewebview2.exe` → unten **Windows 7**. Bei *Standardeinstellungen* muss **Windows 10** stehen.
 - **Logs zur Fehlersuche**: `PROTON_LOG=1` vor die Startoption setzen, dann landet das Proton-Log in `~/steam-<App-ID>.log`. Unity-Spiele schreiben zusätzlich ein eigenes `Player.log` unter `…/compatdata/<App-ID>/pfx/drive_c/users/steamuser/AppData/LocalLow/<Hersteller>/<Spiel>/`.
 
 ### Reverse: 1999 (App-ID 3092660)
 
-1. Kompatibilität: **dwproton** (ältere Proton-Versionen als 11 starten das Spiel nicht mehr).
-2. Spiel einmal starten und beenden, dann WebView2 installieren (siehe oben).
-3. Umgebung auf Windows 10, nur `msedgewebview2.exe` auf Windows 7 (siehe oben). Sonst spielt das Video-Plugin AVPro die Videos über DirectShow ab, das nur bis 1080p kann, und Ultimates und Zwischensequenzen bleiben schwarz.
-4. Startoption:
+1. In Steam: *Eigenschaften → Kompatibilität* → **dwproton**. Ältere Proton-Versionen als 11 starten das Spiel nicht mehr.
+2. Spiel einmal starten (der Launcher darf weiß sein) und beenden.
+3. WebView2 installieren und warten, bis der Befehl fertig ist:
+
+   ```bash
+   protontricks-launch --appid 3092660 ~/Downloads/MicrosoftEdgeWebView2RuntimeInstallerX64.exe
+   ```
+
+4. Umgebung auf Windows 10:
+
+   ```bash
+   protontricks 3092660 win10
+   ```
+
+5. Nur WebView2 auf Windows 7:
+
+   ```bash
+   protontricks -c 'wine reg add "HKCU\Software\Wine\AppDefaults\msedgewebview2.exe" /v Version /t REG_SZ /d win7 /f' 3092660
+   ```
+
+6. In Steam: *Eigenschaften → Allgemein → Startoptionen*:
 
    ```
    WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS="--disable-gpu --disable-gpu-compositing --no-sandbox" %command%
    ```
 
-   Bleibt der Launcher damit weiß, die zweite Variante nehmen: `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS="--in-process-gpu --no-sandbox" %command%`.
-5. Im Spiel unter *Grafik* **Video Playback** auf **ON**.
-
-Die LAV Filters (`protontricks 3092660 lavfilters`) sind installiert, waren aber nicht die Lösung. Sie stören nicht.
-
-### Girls' Frontline 2: Exilium (App-ID 3308670)
-
-1. Kompatibilität: **GE-Proton** oder **dwproton** (laut ProtonDB macht Proton Experimental den Login kaputt).
-2. Spiel einmal starten und beenden, dann WebView2 installieren (siehe oben).
-3. Umgebung auf Windows 10, nur `msedgewebview2.exe` auf Windows 7 (siehe oben).
-4. Startoption:
+   Bleibt der Launcher damit weiß, diese Variante nehmen:
 
    ```
    WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS="--in-process-gpu --no-sandbox" %command%
    ```
 
-5. **Login**: Nicht „Start“ im Hauptmenü nehmen, sondern den **dritten Knopf am linken Rand**. Das Spiel friert kurz ein, dann geht das HaoPlay-Anmeldefenster auf. Es zeichnet sich teils nur neu, wenn sich die Maus bewegt, also mehrmals klicken und die Maus bewegen.
-6. Käufe im Spiel laufen vermutlich über das Steam-Overlay (noch nicht getestet): *Eigenschaften → Allgemein* → Steam-Overlay aktiviert lassen. Kommt stattdessen ein WebView2-Fenster, gilt derselbe Maus-Trick wie beim Login.
+7. Im Spiel unter *Grafik* **Video Playback** auf **ON**.
+
+Hintergrund: Mit der ganzen Umgebung auf Windows 7 spielt das Video-Plugin AVPro die Videos über DirectShow ab, das nur bis 1080p kann, und Ultimates und Zwischensequenzen bleiben schwarz. Die LAV Filters (`protontricks 3092660 lavfilters`) sind installiert, waren aber nicht die Lösung. Sie stören nicht.
+
+### Girls' Frontline 2: Exilium (App-ID 3308670)
+
+1. In Steam: *Eigenschaften → Kompatibilität* → **GE-Proton** oder **dwproton**. Laut ProtonDB macht Proton Experimental den Login kaputt.
+2. Spiel einmal starten und beenden.
+3. WebView2 installieren und warten, bis der Befehl fertig ist:
+
+   ```bash
+   protontricks-launch --appid 3308670 ~/Downloads/MicrosoftEdgeWebView2RuntimeInstallerX64.exe
+   ```
+
+4. Umgebung auf Windows 10:
+
+   ```bash
+   protontricks 3308670 win10
+   ```
+
+5. Nur WebView2 auf Windows 7:
+
+   ```bash
+   protontricks -c 'wine reg add "HKCU\Software\Wine\AppDefaults\msedgewebview2.exe" /v Version /t REG_SZ /d win7 /f' 3308670
+   ```
+
+6. In Steam: *Eigenschaften → Allgemein → Startoptionen*:
+
+   ```
+   WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS="--in-process-gpu --no-sandbox" %command%
+   ```
+
+7. **Login**: Nicht „Start“ im Hauptmenü nehmen, sondern den **dritten Knopf am linken Rand**. Das Spiel friert kurz ein, dann geht das HaoPlay-Anmeldefenster auf. Es zeichnet sich teils nur neu, wenn sich die Maus bewegt, also mehrmals klicken und die Maus bewegen.
+8. Käufe im Spiel laufen vermutlich über das Steam-Overlay (noch nicht getestet): *Eigenschaften → Allgemein* → Steam-Overlay aktiviert lassen. Kommt stattdessen ein WebView2-Fenster, gilt derselbe Maus-Trick wie beim Login.
 
 ### Zenless Zone Zero (App-ID 4162040)
 
