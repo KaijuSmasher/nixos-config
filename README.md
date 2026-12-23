@@ -182,3 +182,43 @@ Hintergrund: Mit der ganzen Umgebung auf Windows 7 spielt das Video-Plugin AVPro
 - Läuft mit dem Standard-Proton.
 - Erster Start: bei der Anmeldung den **QR-Code** wählen und mit dem Handy per Google bestätigen. Wer im Steam-Launcher die Gmail-Adresse eintippt, legt einen neuen, leeren HoYoverse-Account an.
 - Reagiert der Controller nicht: *Eigenschaften → Controller* → Steam Input nicht erzwingen („Standardeinstellungen“ oder „deaktivieren“).
+
+### Battle.net und WoW (Lutris)
+
+Battle.net läuft über Lutris (`system/gaming.nix`), installiert mit dem offiziellen Lutris-Skript nach `/mnt/games/battlenet`. Das Skript setzt GE-Proton als Wine-Version und die DLL-Überschreibung `locationapi = d` schon selbst.
+
+1. **Hardwarebeschleunigung einschalten**, sonst bleibt das Fenster schwarz und zeichnet sich nur beim Drüberfahren mit der Maus. Battle.net beenden und die Datei öffnen:
+
+   ```bash
+   gnome-text-editor "/mnt/games/battlenet/drive_c/users/steamuser/AppData/Roaming/Battle.net/Battle.net.config"
+   ```
+
+   Im Abschnitt `"Client"` muss die Zeile genau **einmal** stehen, mit `true`:
+
+   ```
+   "HardwareAcceleration": "true",
+   ```
+
+   Findest du die Datei nicht, such sie mit:
+
+   ```bash
+   find /mnt/games/battlenet -name "Battle.net.config"
+   ```
+
+2. **Über Wayland statt XWayland starten**, die Oberfläche läuft damit viel flüssiger. In Lutris: Rechtsklick auf Battle.net → *Konfigurieren* → *System-Optionen* → *Umgebungsvariablen*:
+
+   | Schlüssel | Wert |
+   |---|---|
+   | `PROTON_ENABLE_WAYLAND` | `1` |
+
+   Spiele, die du aus Battle.net startest, erben die Einstellung. Zickt WoW (Mausfang, Vollbild, Fensterposition), testweise wieder entfernen.
+
+3. **Passwörter nicht direkt aus Zen oder einem Passwortmanager einfügen.** Das hängt Battle.net komplett auf, weil diese Programme Passwörter in der Zwischenablage besonders markieren. Erst in den Texteditor einfügen, dort neu kopieren und dann einfügen. Oder einmal abtippen und „Angemeldet bleiben“ anhaken.
+
+Hängt Battle.net, beendest du es in Lutris mit *Stop* oder im Terminal:
+
+```bash
+pkill -9 -i -f "battle.net|agent.exe"
+```
+
+Für Addons: WowUp (`wowup-cf`) auf den WoW-Ordner `/mnt/games/battlenet/drive_c/Program Files (x86)/World of Warcraft` zeigen lassen.
