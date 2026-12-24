@@ -25,6 +25,13 @@
   # kernel causes trouble, pick the previous generation in the boot menu.
   boot.kernelPackages = pkgs.linuxPackages_latest;
 
+  # LACT: GUI to set clocks, power limit and fan curve of the RX 7900.
+  # Used to cap the max GPU clock, because PoE2 hangs the GPU at full boost
+  # ("ring gfx timeout", with Vulkan and DXVK alike). Overdrive unlocks
+  # clock/voltage changes in the amdgpu driver (kernel parameter, needs reboot).
+  services.lact.enable = true;
+  hardware.amdgpu.overdrive.enable = true;
+
   # Second SSD (nvme0n1p1, ext4, label "games"), mounted at boot.
   # nofail: boot continues normally if the drive is missing or broken.
   fileSystems."/mnt/games" = {
