@@ -1,5 +1,9 @@
 # Desktop PC
-{config, ...}: {
+{
+  config,
+  pkgs,
+  ...
+}: {
   imports = [
     ../common.nix
     ./hardware-configuration.nix
@@ -15,6 +19,11 @@
     enable32Bit = true;
   };
   hardware.amdgpu.initrd.enable = true;
+
+  # Newest kernel instead of the LTS default: brings the latest amdgpu driver
+  # fixes (GPU hangs "ring gfx timeout" in PoE2 on the RX 7900). If a new
+  # kernel causes trouble, pick the previous generation in the boot menu.
+  boot.kernelPackages = pkgs.linuxPackages_latest;
 
   # Second SSD (nvme0n1p1, ext4, label "games"), mounted at boot.
   # nofail: boot continues normally if the drive is missing or broken.
