@@ -47,6 +47,20 @@
     ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="0bda", ATTR{idProduct}=="0852", ATTR{authorized}="0"
   '';
 
+  # Xbox controller over Bluetooth (TP-Link dongle), against dropped connections:
+  # xpadneo is a driver made for Xbox controllers over Bluetooth (stable
+  # connection, correct button mapping, rumble, battery level)
+  hardware.xpadneo.enable = true;
+  # Keep the USB Bluetooth dongle from going into power saving, which drops
+  # the connection to the controller
+  boot.extraModprobeConfig = "options btusb enable_autosuspend=0";
+  # BlueZ settings recommended by xpadneo for (re)connecting Xbox controllers
+  hardware.bluetooth.settings.General = {
+    Privacy = "device";
+    JustWorksRepairing = "always";
+    FastConnectable = true;
+  };
+
   # TODO after installing: if the installer put more LUKS devices (e.g. swap)
   # into /etc/nixos/configuration.nix, copy those lines here, like on rhiannon:
   # boot.initrd.luks.devices."luks-<uuid>".device = "/dev/disk/by-uuid/<uuid>";
