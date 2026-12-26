@@ -47,10 +47,9 @@
     ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="0bda", ATTR{idProduct}=="0852", ATTR{authorized}="0"
   '';
 
-  # Xbox controller over Bluetooth (TP-Link dongle), against dropped connections:
-  # xpadneo is a driver made for Xbox controllers over Bluetooth (stable
-  # connection, correct button mapping, rumble, battery level)
-  hardware.xpadneo.enable = true;
+  # Xbox controller over Bluetooth (TP-Link dongle), against dropped connections.
+  # No xpadneo: with it, games under Proton no longer detected the Elite Series 2
+  # controller (not even with Steam Input), the default driver works.
   # Keep the USB Bluetooth dongle from going into power saving, which drops
   # the connection to the controller
   boot.extraModprobeConfig = "options btusb enable_autosuspend=0";
