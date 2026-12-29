@@ -8,6 +8,7 @@
     ../common.nix
     ./hardware-configuration.nix
     ../../system/gaming.nix
+    ../../system/music.nix
   ];
 
   networking.hostName = "Artoria";
