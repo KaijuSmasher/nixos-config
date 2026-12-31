@@ -17,6 +17,9 @@
     pureref
     beeref
 
+    # Digital painting, native on Linux, good pen tablet support under Wayland
+    krita
+
     # From the zen-browser flake input, see flake.nix
     inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
