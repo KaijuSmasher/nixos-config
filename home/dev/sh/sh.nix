@@ -18,6 +18,7 @@
     rebuild = "sudo nixos-rebuild switch --flake ${dotfiles}#\${HOST:l}";
     hm-switch = "home-manager switch --flake ${dotfiles}#kaijusmasher"; # Apply home config
     nix-fmt = "alejandra ${dotfiles}"; # Format all .nix files in the repo
+    nix-clean = "nh clean all --keep 3"; # Keep only the 3 newest generations, free disk space
 
     # Git shortcuts
     g = "git";
