@@ -12,8 +12,9 @@
     ani-cli
     manga-tui
 
-    # Reference image board, open source alternative to PureRef
-    # (the pureref package currently fails: upstream file changed, hash mismatch)
+    # Reference image boards, both installed to compare:
+    # PureRef (proprietary) and BeeRef (open source alternative)
+    pureref
     beeref
 
     # From the zen-browser flake input, see flake.nix
